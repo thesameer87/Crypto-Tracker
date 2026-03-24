@@ -1,70 +1,164 @@
-# Getting Started with Create React App
+# 🪙 Crypto Tracker
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A full-stack cryptocurrency tracking web application built with React and Material UI. Track live prices, analyze market trends, get AI-powered price predictions, and execute trades through an integrated wallet system.
 
-## Available Scripts
+---
 
-In the project directory, you can run:
+## 🚀 Features
 
-### `npm start`
+- 📈 **Live Crypto Prices** — Real-time prices for 100+ cryptocurrencies via CoinGecko API
+- 📊 **Interactive Charts** — Historical price charts with customizable time ranges (1D, 30D, 3M, 1Y)
+- 🤖 **AI Price Predictions** — Machine learning-based price predictions with buy/sell signals
+- 💼 **Wallet Integration** — Connect crypto wallets and execute buy/sell trades
+- 🔍 **Search & Filter** — Search coins by name or symbol
+- 💱 **Multi-Currency** — Switch between USD and INR
+- 🎨 **Dark Theme** — Sleek dark UI with gold accents and glassmorphism effects
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+---
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## 🛠️ Tech Stack
 
-### `npm test`
+**Frontend:**
+- React 18
+- Material UI (MUI v5)
+- Chart.js + react-chartjs-2
+- React Router v6
+- Axios
+- React Alice Carousel
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+**Backend:**
+- Python (Flask) — AI prediction server on `localhost:5000`
+- Custom Wallet API
 
-### `npm run build`
+**APIs:**
+- CoinGecko API — Live crypto data
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+---
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## 📦 Installation
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+### Prerequisites
+- Node.js v16+
+- npm or yarn
+- Python 3.8+ (for prediction server)
 
-### `npm run eject`
+### 1. Clone the repository
+```bash
+git clone https://github.com/YOUR_USERNAME/crypto-tracker.git
+cd crypto-tracker
+```
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+### 2. Install dependencies
+```bash
+npm install
+```
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+### 3. Set up CoinGecko API key
+Get a free API key from [coingecko.com/en/api](https://www.coingecko.com/en/api)
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+In `src/config/api.js`, add your key:
+```javascript
+const API_KEY = "YOUR_COINGECKO_API_KEY";
+```
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+### 4. Start the React app
+```bash
+npm start
+```
 
-## Learn More
+App runs on [http://localhost:3000](http://localhost:3000)
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+### 5. Start the prediction server (optional)
+```bash
+cd prediction-server
+pip install -r requirements.txt
+python app.py
+```
+Prediction server runs on [http://localhost:5000](http://localhost:5000)
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+---
 
-### Code Splitting
+## 📁 Project Structure
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+```
+crypto-tracker/
+├── public/
+│   └── index.html
+├── src/
+│   ├── components/
+│   │   ├── Banner/
+│   │   │   ├── Banner.js          # Hero section
+│   │   │   └── Carousel.js        # Trending coins ticker
+│   │   ├── CoinInfo.js            # Price chart
+│   │   ├── CoinsTable.js          # Main coins table
+│   │   ├── Header.js              # Navigation bar
+│   │   ├── SelectButton.js        # Chart time range buttons
+│   │   └── Wallet.js              # Wallet component
+│   ├── config/
+│   │   ├── api.js                 # CoinGecko API endpoints
+│   │   ├── data.js                # Static data (chart days)
+│   │   └── walletApi.js           # Wallet API config
+│   ├── Pages/
+│   │   ├── HomePage.js            # Home page
+│   │   └── CoinPage.js            # Individual coin page
+│   ├── CryptoContext.js           # Global currency context
+│   ├── App.js                     # Root component + routing
+│   └── index.js                   # Entry point
+├── package.json
+└── README.md
+```
 
-### Analyzing the Bundle Size
+---
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+## 🔧 Environment Variables
 
-### Making a Progressive Web App
+Create a `.env` file in the root directory:
+```env
+REACT_APP_COINGECKO_API_KEY=your_api_key_here
+```
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+> ⚠️ Never commit your `.env` file. It is already in `.gitignore`.
 
-### Advanced Configuration
+---
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+## 📱 Pages
 
-### Deployment
+| Page | Route | Description |
+|------|-------|-------------|
+| Home | `/` | Live prices table + trending carousel |
+| Coin Detail | `/coins/:id` | Chart, prediction, trading |
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+---
 
-### `npm run build` fails to minify
+## 💡 Usage
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+1. **Browse coins** — View all coins sorted by market cap on the home page
+2. **Search** — Type in the search box to filter coins
+3. **View details** — Click any coin to see its chart and prediction
+4. **Change currency** — Use the dropdown in the header to switch USD/INR
+5. **Trade** — Select a wallet and enter an amount to buy or sell
+
+---
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create a feature branch: `git checkout -b feature/your-feature`
+3. Commit changes: `git commit -m "Add your feature"`
+4. Push to branch: `git push origin feature/your-feature`
+5. Open a Pull Request
+
+---
+
+## 📄 License
+
+This project is licensed under the MIT License.
+
+---
+
+## 🙏 Acknowledgements
+
+- [CoinGecko](https://www.coingecko.com) for the free crypto API  
+- [Material UI](https://mui.com) for the component library  
+- [Chart.js](https://www.chartjs.org) for the charting library  
+- [Roadside Coder (Piyush Agarwal)](https://www.youtube.com/channel/UCIPZVAwDGa-A4ZJxCBvXRuQ) for the tutorial and guidance.  
