@@ -1,21 +1,13 @@
 import { useState, useEffect } from "react";
 import {
-  Paper,
-  Typography,
-  Button,
-  CircularProgress,
-  Box,
-  List,
-  ListItem,
-  ListItemText,
-  Divider,
+  Paper, Typography, Button, CircularProgress,
+  Box, List, ListItem, ListItemText, Divider, Alert, // ✅ added Alert
 } from "@mui/material";
 import { AccountBalanceWallet, Delete } from "@mui/icons-material";
 import { styled } from "@mui/system";
 import { CryptoState } from "../CryptoContext";
 import { walletApi } from "../config/walletApi";
 
-// ✅ styled instead of makeStyles
 const WalletContainer = styled(Paper)({
   padding: 20,
   width: 350,
@@ -24,10 +16,7 @@ const WalletContainer = styled(Paper)({
   overflow: "auto",
   "&::-webkit-scrollbar": { width: "8px" },
   "&::-webkit-scrollbar-track": { background: "#16171a" },
-  "&::-webkit-scrollbar-thumb": {
-    background: "gold",
-    borderRadius: "4px",
-  },
+  "&::-webkit-scrollbar-thumb": { background: "gold", borderRadius: "4px" },
 });
 
 const Wallet = () => {
@@ -42,6 +31,7 @@ const Wallet = () => {
   const createNewWallet = async () => {
     try {
       setLoading(true);
+      setError(""); // ✅ clear previous error
       const response = await walletApi.createWallet();
       setWallet(response.wallet);
       fetchWallets();
@@ -55,8 +45,8 @@ const Wallet = () => {
   const fetchWallets = async () => {
     try {
       setLoading(true);
+      setError(""); // ✅ clear previous error
       const response = await walletApi.getAllWallets();
-
       const walletsWithBalance = response.map((wallet) => ({
         ...wallet,
         usd_balance: {
@@ -64,7 +54,6 @@ const Wallet = () => {
           balance_usd: wallet.balances.ethereum.balance_usd,
         },
       }));
-
       setWallets(walletsWithBalance);
     } catch (err) {
       setError(err.message);
@@ -73,14 +62,11 @@ const Wallet = () => {
     }
   };
 
+  // ✅ FIXED — use walletApi instead of hardcoded double /transactions URL
   const fetchTransactions = async (walletAddress) => {
     try {
       setLoadingTransactions(true);
-      const response = await fetch(
-        `http://localhost:5000/transactions/transactions/${walletAddress}`
-      );
-      const data = await response.json();
-
+      const data = await walletApi.getTransactionHistory(walletAddress);
       if (data.status === "success") {
         setTransactions(data.transactions.recent_transactions || []);
       }
@@ -101,16 +87,11 @@ const Wallet = () => {
     event.stopPropagation();
     try {
       setLoading(true);
-      await walletApi.deleteWallet(
-        availableWallet.address,
-        availableWallet.private_key
-      );
-
+      await walletApi.deleteWallet(availableWallet.address, availableWallet.private_key);
       if (wallet?.address === availableWallet.address) {
         setWallet(null);
         localStorage.removeItem("wallet");
       }
-
       await fetchWallets();
     } catch (err) {
       setError(err.message);
@@ -121,9 +102,7 @@ const Wallet = () => {
 
   useEffect(() => {
     const storedWallet = localStorage.getItem("wallet");
-    if (storedWallet) {
-      setWallet(JSON.parse(storedWallet));
-    }
+    if (storedWallet) setWallet(JSON.parse(storedWallet));
     fetchWallets();
   }, []);
 
@@ -138,30 +117,37 @@ const Wallet = () => {
         {loading ? (
           <CircularProgress sx={{ color: "gold" }} />
         ) : wallet ? (
-          <>
-            <Typography sx={{ color: "gold", fontSize: "2rem" }}>
-              {symbol}
-              {(wallet?.usd_balance?.balance_usd || 0).toFixed(2)}
-            </Typography>
-          </>
+          <Typography sx={{ color: "gold", fontSize: "2rem" }}>
+            {symbol}{(wallet?.usd_balance?.balance_usd || 0).toFixed(2)}
+          </Typography>
         ) : (
           <Typography>No wallet selected</Typography>
         )}
       </Box>
 
+      {/* ✅ FIXED — error now shows on screen */}
+      {error && (
+        <Alert
+          severity="error"
+          sx={{ mb: 2, backgroundColor: "rgba(255,0,0,0.1)", color: "red" }}
+          onClose={() => setError("")}
+        >
+          {error}
+        </Alert>
+      )}
+
       <Button
         variant="outlined"
         onClick={createNewWallet}
         fullWidth
+        disabled={loading}
         sx={{
           color: "gold",
           borderColor: "gold",
-          "&:hover": {
-            backgroundColor: "rgba(255,215,0,0.1)",
-          },
+          "&:hover": { backgroundColor: "rgba(255,215,0,0.1)" },
         }}
       >
-        Create New Wallet
+        {loading ? "Creating..." : "Create New Wallet"}
       </Button>
 
       <Divider sx={{ my: 2, backgroundColor: "rgba(255,215,0,0.3)" }} />
@@ -172,20 +158,14 @@ const Wallet = () => {
             key={w.address}
             onClick={() => selectWallet(w)}
             sx={{
-              "&:hover": {
-                backgroundColor: "rgba(255,215,0,0.1)",
-                cursor: "pointer",
-              },
+              "&:hover": { backgroundColor: "rgba(255,215,0,0.1)", cursor: "pointer" },
             }}
           >
             <ListItemText
               primary={`${symbol}${w.usd_balance?.balance_usd.toFixed(2)}`}
               secondary={`${w.address.slice(0, 6)}...${w.address.slice(-4)}`}
             />
-            <Delete
-              sx={{ color: "red" }}
-              onClick={(e) => deleteWallet(w, e)}
-            />
+            <Delete sx={{ color: "red" }} onClick={(e) => deleteWallet(w, e)} />
           </ListItem>
         ))}
       </List>

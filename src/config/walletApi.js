@@ -74,7 +74,7 @@ export const walletApi = {
 
   getTransactionHistory: async (walletAddress) => {
     try {
-      const response = await axios.get(`${BASE_URL}/transactions/${walletAddress}`);
+      const response = await axios.get(`${BASE_URL}/${walletAddress}`);
       return response.data;
     } catch (error) {
       throw new Error(error.response?.data?.message || 'Failed to fetch transaction history');

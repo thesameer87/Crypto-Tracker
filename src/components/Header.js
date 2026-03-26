@@ -1,6 +1,7 @@
 import {
   Container, MenuItem, Select,
   Toolbar, Typography, Button, Popover, Drawer, List, ListItem,
+  Avatar,                                          // ← NEW import
 } from "@mui/material";
 import MuiAppBar from "@mui/material/AppBar";
 import { createTheme, ThemeProvider, styled } from "@mui/material/styles";
@@ -11,6 +12,8 @@ import Wallet from "./Wallet";
 import MenuIcon from "@mui/icons-material/Menu";
 import CloseIcon from "@mui/icons-material/Close";
 import IconButton from "@mui/material/IconButton";
+import AuthModal from "./Authentication/AuthModal";   // ← NEW import
+import UserSidebar from "./Authentication/UserSidebar"; // ← NEW import
 
 const AppBar = styled(MuiAppBar)({
   backgroundColor: "rgba(20, 22, 26, 0.85)",
@@ -54,15 +57,35 @@ const WalletButton = styled(Button)({
   },
 });
 
+// ── NEW: LoginButton — mirrors WalletButton style exactly ────────────────────
+const LoginButton = styled(Button)({
+  color: "gold",
+  fontFamily: "Montserrat",
+  fontWeight: 700,
+  border: "1px solid rgba(255,215,0,0.5)",
+  borderRadius: "8px",
+  padding: "6px 20px",
+  fontSize: "0.8rem",
+  letterSpacing: "0.05em",
+  transition: "all 0.2s ease",
+  "&:hover": {
+    backgroundColor: "gold",
+    color: "black",
+    boxShadow: "0 0 20px rgba(255,215,0,0.4)",
+  },
+});
+
 const darkTheme = createTheme({
   palette: { primary: { main: "#fff" }, mode: "dark" },
 });
 
 function Header() {
-  const { currency, setCurrency } = CryptoState();
+  const { currency, setCurrency, user } = CryptoState(); // ← added: user
   const [anchorEl, setAnchorEl] = useState(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [authModalOpen, setAuthModalOpen] = useState(false); // ← NEW
+  const [sidebarOpen, setSidebarOpen] = useState(false);     // ← NEW
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -77,6 +100,10 @@ function Header() {
   const open = Boolean(anchorEl);
 
   const isHome = location.pathname === "/";
+
+  // ── NEW: get first letter of logged-in user ──────────────────────────────
+  const getInitial = () =>
+    user ? (user.displayName || user.email || "U")[0].toUpperCase() : "?";
 
   return (
     <ThemeProvider theme={darkTheme}>
@@ -140,6 +167,41 @@ function Header() {
                   <MenuItem value="USD">🇺🇸 USD</MenuItem>
                   <MenuItem value="INR">🇮🇳 INR</MenuItem>
                 </Select>
+
+                {/* ── NEW: Login button (logged out) / Avatar (logged in) ── */}
+                {user ? (
+                  <Avatar
+                    onClick={() => setSidebarOpen(true)}
+                    sx={{
+                      width: 38,
+                      height: 38,
+                      backgroundColor: "gold",
+                      color: "#14161a",
+                      fontFamily: "Montserrat",
+                      fontWeight: 700,
+                      fontSize: "0.95rem",
+                      cursor: "pointer",
+                      border: "2px solid rgba(255,215,0,0.4)",
+                      boxShadow: "0 0 14px rgba(255,215,0,0.3)",
+                      transition: "all 0.25s ease",
+                      "&:hover": {
+                        transform: "scale(1.08)",
+                        boxShadow: "0 0 22px rgba(255,215,0,0.55)",
+                      },
+                    }}
+                  >
+                    {getInitial()}
+                  </Avatar>
+                ) : (
+                  <LoginButton
+                    variant="outlined"
+                    onClick={() => setAuthModalOpen(true)}
+                  >
+                    Login
+                  </LoginButton>
+                )}
+                {/* ── END NEW ── */}
+
               </div>
 
               {/* Hamburger — mobile only */}
@@ -253,6 +315,56 @@ function Header() {
               </Select>
             </div>
           </ListItem>
+
+          {/* ── NEW: Login / Profile row in mobile drawer ── */}
+          <ListItem disablePadding>
+            {user ? (
+              <Button
+                fullWidth
+                onClick={() => { setSidebarOpen(true); setMobileOpen(false); }}
+                sx={{
+                  justifyContent: "flex-start",
+                  color: "gold",
+                  fontFamily: "Montserrat",
+                  fontWeight: 600,
+                  padding: "12px 16px",
+                  borderRadius: "10px",
+                  border: "1px solid rgba(255,215,0,0.3)",
+                  gap: "10px",
+                  "&:hover": { borderColor: "gold", backgroundColor: "rgba(255,215,0,0.08)" },
+                }}
+              >
+                <Avatar sx={{
+                  width: 24, height: 24,
+                  backgroundColor: "gold", color: "#14161a",
+                  fontSize: "0.75rem", fontWeight: 700,
+                }}>
+                  {getInitial()}
+                </Avatar>
+                My Profile
+              </Button>
+            ) : (
+              <Button
+                fullWidth
+                variant="outlined"
+                onClick={() => { setAuthModalOpen(true); setMobileOpen(false); }}
+                sx={{
+                  justifyContent: "flex-start",
+                  color: "gold",
+                  fontFamily: "Montserrat",
+                  fontWeight: 600,
+                  padding: "12px 16px",
+                  borderRadius: "10px",
+                  borderColor: "rgba(255,215,0,0.3)",
+                  "&:hover": { borderColor: "gold", backgroundColor: "rgba(255,215,0,0.08)" },
+                }}
+              >
+                🔐 Login / Sign Up
+              </Button>
+            )}
+          </ListItem>
+          {/* ── END NEW ── */}
+
         </List>
 
         {/* Footer */}
@@ -277,6 +389,18 @@ function Header() {
           .mobile-hamburger { display: none !important; }
         }
       `}</style>
+
+      {/* ── NEW: Auth Modal + User Sidebar rendered outside AppBar ── */}
+      <AuthModal
+        open={authModalOpen}
+        handleClose={() => setAuthModalOpen(false)}
+      />
+      <UserSidebar
+        open={sidebarOpen}
+        onClose={() => setSidebarOpen(false)}
+      />
+      {/* ── END NEW ── */}
+
     </ThemeProvider>
   );
 }

@@ -6,6 +6,7 @@ import CoinPage from "./Pages/CoinPage";
 import NotFound from "./Pages/NotFound";
 import Header from "./components/Header";
 import BackToTop from "./components/BackToTop";
+import Alert from "./components/Alert"; // ← new
 import { useEffect, useRef } from "react";
 
 const AppDiv = styled("div")({
@@ -77,6 +78,7 @@ function App() {
         <Header />
         <AnimatedRoutes />
         <BackToTop />
+        <Alert /> {/* ← renders toast notifications globally */}
       </AppDiv>
     </BrowserRouter>
   );

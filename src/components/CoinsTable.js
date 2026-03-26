@@ -9,6 +9,7 @@ import axios from "axios";
 import { CoinList } from "../config/api";
 import { useNavigate } from "react-router-dom";
 import { CryptoState } from "../CryptoContext";
+import WatchlistButton from "./Authentication/WatchlistButton.js"; // ← NEW
 
 export function numberWithCommas(x) {
   return x.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
@@ -37,6 +38,8 @@ function SkeletonRow() {
           )}
         </TableCell>
       ))}
+      {/* ← NEW: skeleton cell for star column */}
+      <TableCell sx={{ border: "none", py: 1.5, width: 48 }} />
     </TableRow>
   );
 }
@@ -45,7 +48,7 @@ function SkeletonRow() {
 function EmptyState({ query }) {
   return (
     <TableRow>
-      <TableCell colSpan={4} sx={{ border: "none", py: 6 }}>
+      <TableCell colSpan={5} sx={{ border: "none", py: 6 }}> {/* ← 4→5 for new column */}
         <div style={{
           display: "flex",
           flexDirection: "column",
@@ -188,6 +191,13 @@ function AnimatedRow({ row, symbol, navigate, delay }) {
       }}>
         {symbol} {numberWithCommas(row.market_cap.toString().slice(0, -6))}M
       </TableCell>
+
+      {/* ── NEW: Watchlist star cell ── */}
+      <TableCell align="center" sx={{ width: 48, px: 0.5 }}>
+        <WatchlistButton coinId={row.id} size="small" />
+      </TableCell>
+      {/* ── END NEW ── */}
+
     </TableRow>
   );
 }
@@ -284,19 +294,23 @@ export default function CoinsTable() {
               <TableRow sx={{
                 background: "linear-gradient(90deg, #c8a800 0%, #ffd700 40%, #ffaa00 100%)",
               }}>
-                {["Coin", "Price", "24h Change", "Market Cap"].map((head) => (
+                {/* ← "Coin","Price","24h Change","Market Cap" unchanged, ⭐ added */}
+                {["Coin", "Price", "24h Change", "Market Cap", "⭐"].map((head) => (
                   <TableCell
                     key={head}
-                    align={head === "Coin" ? "left" : "right"}
+                    align={head === "Coin" ? "left" : "center"}
                     sx={{
                       color: "rgba(0,0,0,0.85)",
                       fontWeight: 800,
                       fontFamily: "Montserrat",
-                      fontSize: "0.78rem",
+                      fontSize: head === "⭐" ? "1rem" : "0.78rem",
                       letterSpacing: "0.08em",
                       textTransform: "uppercase",
                       border: "none",
                       py: 2,
+                      width: head === "⭐" ? 48 : "auto",
+                      // keep original right-align for data columns
+                      ...(["Price", "24h Change", "Market Cap"].includes(head) && { textAlign: "right" }),
                     }}
                   >
                     {head}

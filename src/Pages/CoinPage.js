@@ -14,6 +14,7 @@ import { numberWithCommas } from "../components/CoinsTable";
 import { CryptoState } from "../CryptoContext";
 import { walletApi } from "../config/walletApi";
 import Toast from "../components/Toast";
+import WatchlistButton from "../components/Authentication/WatchlistButton.js"; // ← NEW
 
 const useStyles = makeStyles(() => ({
   container: {
@@ -336,13 +337,19 @@ const CoinPage = () => {
                   border: "2px solid rgba(255,215,0,0.3)" }} />
             </div>
 
-            <Typography variant="h4" sx={{
-              fontWeight: 800, fontFamily: "Montserrat", mb: 0.5,
-              background: "linear-gradient(135deg, #ffffff 0%, #ffd700 100%)",
-              WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text",
-            }}>
-              {coin?.name}
-            </Typography>
+            {/* ── NEW: Coin name row with watchlist star ── */}
+            <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 4 }}>
+              <Typography variant="h4" sx={{
+                fontWeight: 800, fontFamily: "Montserrat",
+                background: "linear-gradient(135deg, #ffffff 0%, #ffd700 100%)",
+                WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text",
+              }}>
+                {coin?.name}
+              </Typography>
+              <WatchlistButton coinId={coin?.id} size="medium" />
+            </div>
+            {/* ── END NEW ── */}
+
             <span style={{
               color: "rgba(255,255,255,0.3)", fontFamily: "Montserrat",
               fontSize: "0.78rem", textTransform: "uppercase", letterSpacing: "0.1em",
